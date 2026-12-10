@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CompanyController extends Controller
 {
@@ -42,17 +43,28 @@ class CompanyController extends Controller
             'phone' => 'nullable|string',
             'address' => 'nullable|string',
             'manager_name' => 'nullable|string',
+            'logo_path' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
         ],[
             // Overridding the default message
-            'company_code.unique' => 'This branch code already exists in the system !'
+            'company_code.unique' => 'This branch code already exists in the system!'
         ]);
         try {
+            //  Handle file upload if the logo is provided in the request
+            if ($request->hasFile('logo_path')) {
+                // Save the file into 'store/app/public/logos' folder
+                $path = $request->file('logo_path')->store('logos', 'public');
+
+                // Generate full URL link and assign it back to validated data array
+                $validated['logo_path'] = asset('storage/' . $path);
+            }
+
             $company = Company::create($validated);
             return response()->json([
                 'success' => true,
                 'message' => 'Company branch created successfully!',
                 'data' => $company
             ], 201);
+
         } catch (\Exception $e) {
 
         // Log the error for debugging
@@ -117,15 +129,30 @@ class CompanyController extends Controller
             'phone' => 'nullable|string',
             'address' => 'nullable|string',
             'manager_name' => 'nullable|string',
-            'is_active' => 'nullable|boolean'
+            'is_active' => 'nullable|boolean',
+            'logo_path' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
         ]);
+        try {
 
-        $company->update($validated);
-        return response()->json([
-            'success' => true,
-            'message' => 'Company branch updated successfully!',
-            'data' => $company
-        ], 200);
+            if ($request->hasFile('logo_path')) {
+                $path = $request->file('logo_path')->store('logos', 'public');
+                $validated['logo_path'] = asset('storage/' . $path);
+            }
+            $company->update($validated);
+            return response()->json([
+                'success' => true,
+                'message' => 'Company branch updated successfully!',
+                'data' => $company
+            ], 200);
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            Log::error('Edit Branch Failure: ' . $e->getMessage());
+            // Return Error
+            return response()->json([
+                'success' => false,
+                'message' => 'Internal server error occurred!'
+            ], 500);
+        }        
     }
 
     /**
