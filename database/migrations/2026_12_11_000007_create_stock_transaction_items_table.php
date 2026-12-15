@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('stock_transaction_items', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('transaction_id');
-            $table->unsignedBigInteger('warehouse_id');
-            $table->unsignedBigInteger('product_id');
-            $table->decimal('quantiry', 12, 2);
+            $table->foreignId('transaction_id')->constrained('stock_transactions')->cascadeOnDelete();
+            $table->foreignId('warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->foreignId('destination_warehouse_id')->constrained('warehouses')->restrictOnDelete();
+            $table->decimal('quantity', 12, 2);
             $table->decimal('unit_price', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2)->default(0);
             $table->text('note')->nullable();
