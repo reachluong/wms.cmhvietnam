@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('stock_transaction_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transaction_id')->constrained('stock_transactions')->cascadeOnDelete();
+            $table->foreignId('stock_transaction_id')->constrained('stock_transactions')->cascadeOnDelete();
             $table->foreignId('warehouse_id')->constrained('warehouses')->restrictOnDelete();
             $table->foreignId('destination_warehouse_id')->constrained('warehouses')->restrictOnDelete();
             $table->decimal('quantity', 12, 2);

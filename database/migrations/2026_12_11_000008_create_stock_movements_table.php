@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('stock_movements', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('transaction_id');
-            $table->unsignedBigInteger('transaction_item_id');
+            $table->unsignedBigInteger('stock_transaction_id');
+            $table->unsignedBigInteger('stock_transaction_item_id');
             $table->unsignedBigInteger('warehouse_id');
             $table->unsignedBigInteger('product_id');
             $table->decimal('quantity_change', 12, 2);
